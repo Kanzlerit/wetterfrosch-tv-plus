@@ -70,7 +70,7 @@ Entfernt wurden die Sprechblase und der Wetter-Ticker am unteren Rand (dort ist 
 ### Manuell
 
 1. `wetterfrosch-plus-card.js` nach `/config/www/` kopieren.
-2. **Einstellungen → Dashboards → ⋮ → Ressourcen** → `/local/wetterfrosch-plus-card.js?v=2.0.0`, Typ **JavaScript-Modul**.
+2. **Einstellungen → Dashboards → ⋮ → Ressourcen** → `/local/wetterfrosch-plus-card.js?v=2.0.1`, Typ **JavaScript-Modul**.
 3. Browser neu laden. Bei jedem Update die Zahl hinter `?v=` erhöhen.
 
 Die Karte heißt `custom:wetterfrosch-plus-card` und kann neben dem Original installiert sein.
@@ -162,6 +162,8 @@ Damit die Schalterstellung auf allen Geräten gleich ist und per Automation gesc
 | Mondzeiten, Vollmond, Supermond | in der Karte berechnet | – |
 
 Open-Meteo sieht dabei die IP-Adresse des Geräts und den gerundeten Standort bzw. den eingegebenen Ortsnamen. Wer das nicht möchte, setzt `open_meteo: false` und trägt stattdessen eigene REST-Sensoren ein – dann läuft alles über Home Assistant. Open-Meteo ist für nicht-kommerzielle Nutzung kostenlos und ohne Konto nutzbar.
+
+**Quellenangaben:** Wie von den Anbietern verlangt, zeigt die Karte unten rechts eine Quellenzeile mit Links (Open-Meteo mit CC BY 4.0, „Datenbasis: Deutscher Wetterdienst“, Copernicus CAMS) und in jedem Grafik-Fenster eine passende Quellenleiste; alle Quellen und Lizenzen stehen im **?**-Fenster und in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). Bitte diese Angaben nicht entfernen. Open-Meteo ist nur für nicht-kommerzielle Nutzung kostenlos (private Hausautomation ist ausdrücklich erlaubt).
 
 ### Eigene REST-Sensoren (optional)
 

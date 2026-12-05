@@ -48,7 +48,7 @@
  *    auf der Videowand, Klick = 2-h-Grafik; Schirm, REGEN-Spalte der ICON-D2-Kachel und Moderationskarte nutzen das Radar
  */
 (() => {
-const VERSION = "2.0.0";
+const VERSION = "2.0.1";
 const BASED_ON = "Wetterfrosch TV 1.1.0";
 const COPYRIGHT = "© Andreas Lerg – www.energiewende-tipps.de", COPY_URL = "https://www.energiewende-tipps.de";
 const ORIG_URL = "https://github.com/Andlerg/wetterfrosch-card";
@@ -240,6 +240,8 @@ const I18N = {
       rad: "Globalstrahlung (W/m², Stundenmittel)", vis: "Sichtweite (logarithmisch)", radL: "Globalstrahlung (Sonne + Himmel)", visL: "Sichtweite",
       dash: "gestrichelt/hell = Vorhersage", fog: "Nebel < 1 km", haze: "Dunst 1–5 km", peak: "Spitze", visNow: "Sichtweite jetzt",
       fogAt: "Nebel möglich ab", hrs: "Std.", noFog: "kein Nebel in den nächsten 72 h" },
+    q: { om: "Wetterdaten von Open-Meteo.com", mod: "aufbereitet", dwdQ: "Quelle:", dwdB: "Datenbasis:", dwdMod: "eigene Elemente ergänzt", map: "Karte",
+      osm: "OpenStreetMap-Mitwirkende", more: "weitere Quellen unter ?" },
     evb: { dwd: "DWD-Warnung Stufe", lt: "Gewitter", au: "Polarlicht Kp", met: "Sternschnuppen", in: "in", min: "min", now: "jetzt" },
     met: { names: { QUA: "Quadrantiden", ETA: "Eta-Aquariiden", PER: "Perseiden", GEM: "Geminiden" }, ban: "STERNSCHNUPPEN", card: "STERNSCHNUPPEN",
       peak: "Höhepunkt", tonight: "heute Nacht", tmrw: "morgen Nacht", night: "Nacht", upTo: "bis zu", perH: "pro Stunde", ideal: "(ideal)", idealL: "unter idealen Bedingungen", cc: ["klar", "wechselnd bewölkt", "bewölkt"],
@@ -397,6 +399,8 @@ const I18N = {
       rad: "Global radiation (W/m², hourly mean)", vis: "Visibility (logarithmic)", radL: "Global radiation (sun + sky)", visL: "Visibility",
       dash: "dashed/light = forecast", fog: "fog < 1 km", haze: "haze 1–5 km", peak: "peak", visNow: "Visibility now",
       fogAt: "fog possible from", hrs: "h", noFog: "no fog in the next 72 h" },
+    q: { om: "Weather data by Open-Meteo.com", mod: "processed", dwdQ: "Source:", dwdB: "Data basis:", dwdMod: "own elements added", map: "Map",
+      osm: "OpenStreetMap contributors", more: "more sources under ?" },
     evb: { dwd: "DWD warning level", lt: "Thunderstorm", au: "Aurora Kp", met: "Shooting stars", in: "in", min: "min", now: "now" },
     met: { names: { QUA: "Quadrantids", ETA: "Eta Aquariids", PER: "Perseids", GEM: "Geminids" }, ban: "SHOOTING STARS", card: "SHOOTING STARS",
       peak: "Peak", tonight: "tonight", tmrw: "tomorrow night", night: "night", upTo: "up to", perH: "per hour", ideal: "(ideal)", idealL: "under ideal conditions", cc: ["clear", "partly cloudy", "cloudy"],
@@ -2126,8 +2130,8 @@ class WetterfroschCard extends HTMLElement {
         <div>${Hp.based} <a href="${ORIG_URL}" target="_blank" rel="noopener">${BASED_ON}</a> · <a href="${COPY_URL}" target="_blank" rel="noopener">${COPYRIGHT}</a> · MIT</div>
         <div>${Hp.ext} <a href="https://www.kanzler-it.de" target="_blank" rel="noopener">© 2026 Jochen Kanzler - www.kanzler-it.de</a> · MIT</div>
         <div>${Hp.moon} <a href="https://github.com/mourner/suncalc" target="_blank" rel="noopener">SunCalc</a> © Volodymyr Agafonkin (BSD-2) · ${Hp.meeus}</div>
-        <div>${Hp.data} <a href="https://www.dwd.de" target="_blank" rel="noopener">Deutscher Wetterdienst</a> (${Hp.dwdWhat}) · <a href="https://www.met.no" target="_blank" rel="noopener">MET Norway</a> · <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) · <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0) · <a href="https://www.swpc.noaa.gov" target="_blank" rel="noopener">NOAA SWPC</a> · <a href="https://brightsky.dev" target="_blank" rel="noopener">Bright Sky</a> · <a href="https://www.bbk.bund.de" target="_blank" rel="noopener">BBK / NINA</a> · <a href="https://forecast.solar" target="_blank" rel="noopener">Forecast.Solar</a> · <a href="https://www.imo.net" target="_blank" rel="noopener">IMO</a> (${Hp.imoWhat})</div>
-        <div>${Hp.maps} <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a> (komoot) · <a href="https://ows.terrestris.de" target="_blank" rel="noopener">terrestris</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>${Hp.osmC} (ODbL) · ${Hp.ecl} timeanddate.de</div>
+        <div>${Hp.data} <a href="https://www.dwd.de" target="_blank" rel="noopener">Deutscher Wetterdienst</a> (${Hp.dwdWhat}; <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) · <a href="https://www.met.no" target="_blank" rel="noopener">MET Norway</a> (CC BY 4.0) · <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0, ${S().q.mod}) · <a href="https://atmosphere.copernicus.eu" target="_blank" rel="noopener">Copernicus Atmosphere Monitoring Service (CAMS)</a> · <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0) · <a href="https://www.swpc.noaa.gov" target="_blank" rel="noopener">NOAA SWPC</a> · <a href="https://brightsky.dev" target="_blank" rel="noopener">Bright Sky</a> · <a href="https://www.bbk.bund.de" target="_blank" rel="noopener">BBK / NINA</a> · <a href="https://forecast.solar" target="_blank" rel="noopener">Forecast.Solar</a> · <a href="https://www.imo.net" target="_blank" rel="noopener">IMO</a> (${Hp.imoWhat})</div>
+        <div>${Hp.maps} <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a> (komoot) · © <a href="https://www.terrestris.de" target="_blank" rel="noopener">terrestris</a>, © Natural Earth Data, © GEBCO · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>${Hp.osmC} (ODbL) · ${Hp.ecl} timeanddate.de</div>
         <div>${Hp.noWarranty}</div></div></div>
       <div class="popx" data-close="1">✕</div></div></div>`;
   }
@@ -2553,7 +2557,31 @@ class WetterfroschCard extends HTMLElement {
       <div class="popx" data-close="1">✕</div></div></div>`;
   }
 
+  /* Plus: Quellenangaben mit Links (Open-Meteo verlangt einen Link direkt bei den Daten, DWD einen Quellenvermerk, CAMS eine Nennung) */
+  _srcHtml(keys) {
+    const Q = S().q, a = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`, cc = a("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0");
+    const M = { om: `${a("https://open-meteo.com/", Q.om)} (${cc}, ${Q.mod})`, dwd: `${Q.dwdQ} ${a("https://www.dwd.de/", "Deutscher Wetterdienst")}`,
+      dwdM: `${Q.dwdB} ${a("https://www.dwd.de/", "Deutscher Wetterdienst")}, ${Q.dwdMod}`, cams: a("https://atmosphere.copernicus.eu/", "Copernicus Atmosphere Monitoring Service (CAMS)"),
+      bs: a("https://brightsky.dev/", "Bright Sky"), terr: `${Q.map}: © ${a("https://www.openstreetmap.org/copyright", Q.osm)}, © Natural Earth Data, © GEBCO, © ${a("https://www.terrestris.de/", "terrestris")}`,
+      geo: a("https://www.geonames.org/", "GeoNames") + ` (${cc})`, photon: `${a("https://photon.komoot.io/", "Photon")} (komoot) · © ${a("https://www.openstreetmap.org/copyright", Q.osm)}`,
+      noaa: a("https://www.swpc.noaa.gov/", "NOAA SWPC"), bbk: a("https://www.bbk.bund.de/", "BBK – Warn-App NINA"), fs: a("https://forecast.solar/", "Forecast.Solar") };
+    return keys.map(k => M[k]).filter(Boolean).join(" · ");
+  }
+  /* Quellenzeile unten rechts auf der Hauptansicht */
+  _srcLine() {
+    const k = [this._c.open_meteo !== false ? "om" : "", "dwdM", this._c.air_quality !== false && this._c.open_meteo !== false ? "cams" : ""].filter(Boolean);
+    return `<div class="srcl">${this._srcHtml(k)} · ${S().q.more}</div>`;
+  }
   _popHtml() {
+    const h = this._popInner(), kind = this._pop && this._pop.kind;
+    /* je Fenster die passenden Quellen als Leiste unten anhängen */
+    const K = { local: ["om", "dwdM"], uv: ["om"], press: ["om"], wind: ["om"], evap: ["om"], sunv: ["om"], aq: ["om", "cams"], trip: ["om", "geo", "photon"],
+      radar: ["dwd", "bs", "terr"], pollen: ["dwd"], aurora: ["noaa", "om"], nina: ["bbk"], pv: ["fs"] }[kind];
+    if (!h || !K) return h;
+    const i = h.lastIndexOf("</div></div>");
+    return i < 0 ? h : `${h.slice(0, i)}<div class="srcbar">${this._srcHtml(K)}</div>${h.slice(i)}`;
+  }
+  _popInner() {
     if (this._pop && this._pop.kind === "trip") return this._tripHtml();
     if (this._pop && this._pop.kind === "help") return this._helpHtml();
     if (this._pop && this._pop.kind === "idx") return this._idxHtml();
@@ -2978,7 +3006,7 @@ class WetterfroschCard extends HTMLElement {
     /* Hochkant: Maße der einzelnen Abschnitte (Bühne 800 breit) */
     const nT = Math.min(6, this._tileList().length), sWall = 760 / 988, s24 = 760 / 600, s5 = 760 / 364, sG = 760 / 506;
     const yWall = 150, yFloor = 1000, y24 = 1070, y5 = y24 + 270 * s24 + 16, yLoc = y5 + 270 * s5 + 16, hasLoc = !!this._src("d2");
-    const yGa = yLoc + (hasLoc ? 174 * sG + 16 : 0), yTi = yGa + 308 * sG + 16, PH = Math.ceil(yTi + (nT ? (Math.ceil(nT / 2) * 106 - 10) * sG : 0) + 24);
+    const yGa = yLoc + (hasLoc ? 174 * sG + 16 : 0), yTi = yGa + 308 * sG + 16, PH = Math.ceil(yTi + (nT ? (Math.ceil(nT / 2) * 106 - 10) * sG : 0) + 24 + 44);   /* + 44: Platz für die Quellenzeile */
     this._PH = PH;
     const W = P ? PW : SW, H = P ? PH : SH, floorY = P ? yFloor : 670;
     const lamps = P ? [160, 400, 640] : [260, 820, 1380];
@@ -3065,6 +3093,11 @@ class WetterfroschCard extends HTMLElement {
       .nwm{font-size:16px;font-weight:700;color:#7a5c48}.nwi a{color:#c8551f;font-weight:700;font-size:17px}
       .simbtn{display:inline-block;margin-top:8px;padding:5px 14px;border-radius:16px;border:2px solid #7c4dff;background:#fff;color:#4b2fa8;font-size:15px;font-weight:700;cursor:pointer}
       .simbtn.on{background:#7c4dff;color:#fff}.simbtn:hover{border-color:#c8551f}.simbtn.busy{opacity:.55;cursor:wait;pointer-events:none}
+      /* Plus: Quellenzeile unten rechts und Quellenleiste in den Fenstern */
+      .srcl{position:absolute;right:40px;bottom:12px;font-size:13px;color:#fdebd0;text-shadow:0 1px 2px rgba(0,0,0,.45);text-align:right;max-width:1500px}
+      .srcl a,.srcbar a{color:inherit;text-decoration:underline;text-decoration-color:rgba(200,85,31,.45)}
+      .pt .srcl{right:20px;left:20px;bottom:6px;font-size:12px}
+      .srcbar{margin:4px 28px 14px;padding-top:6px;border-top:1px solid #efc796;font-size:13px;color:#7a5c48;text-align:right}
       .helpCred{margin-top:22px;padding-top:14px;border-top:2px solid #efc796;font-size:14px;line-height:1.6;color:#7a5c48}
       .helpCred b{color:#3b2a1e}.helpCred a{color:#c8551f;text-decoration:none;font-weight:600}.helpCred a:hover{text-decoration:underline}.hi .ic{flex:none;width:44px;height:44px;border-radius:12px;background:#fdf1e2;border:2px solid #efc796;display:flex;align-items:center;justify-content:center;font-size:24px}
       .tripHead{display:flex;align-items:center;gap:14px;padding:24px 96px 8px 40px}.tripHead h2{margin:0 auto 0 0;font-size:30px;font-weight:800;color:#3b2a1e}
@@ -3157,6 +3190,7 @@ class WetterfroschCard extends HTMLElement {
         <g transform="translate(0 850)">${this._tiles()}</g>`}
       </svg>
       ${wBan}${aBan}
+      ${this._srcLine()}
       ${this._popHtml()}
     </div></div>`;
     this._scale();

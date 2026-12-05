@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1 – 2026-12-05
+
+### Changed
+- **Source attribution as required by the data providers:** small source line with links at the bottom right of the main view (Open-Meteo with CC BY 4.0 and "processed", "Data basis: Deutscher Wetterdienst", Copernicus CAMS) and a matching source bar with links at the bottom of every chart window (e.g. "Source: Deutscher Wetterdienst", Bright Sky, full terrestris/OpenStreetMap notice on the radar map, GeoNames/Photon for the travel weather, NOAA, BBK, Forecast.Solar).
+- Help window: CAMS added, licence notes for DWD, MET Norway and Open-Meteo, full terrestris notice.
+- Portrait layout: room for the source line at the bottom.
+
 ## 2.0.0 – 2026-12-05
 
 First release of **Wetterfrosch TV Plus**, based on Wetterfrosch TV 1.1.0 by Andreas Lerg.
