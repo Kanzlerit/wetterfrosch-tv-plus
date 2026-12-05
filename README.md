@@ -70,7 +70,7 @@ Entfernt wurden die Sprechblase und der Wetter-Ticker am unteren Rand (dort ist 
 ### Manuell
 
 1. `wetterfrosch-plus-card.js` nach `/config/www/` kopieren.
-2. **Einstellungen → Dashboards → ⋮ → Ressourcen** → `/local/wetterfrosch-plus-card.js?v=2.0.1`, Typ **JavaScript-Modul**.
+2. **Einstellungen → Dashboards → ⋮ → Ressourcen** → `/local/wetterfrosch-plus-card.js?v=2.0.2`, Typ **JavaScript-Modul**.
 3. Browser neu laden. Bei jedem Update die Zahl hinter `?v=` erhöhen.
 
 Die Karte heißt `custom:wetterfrosch-plus-card` und kann neben dem Original installiert sein.

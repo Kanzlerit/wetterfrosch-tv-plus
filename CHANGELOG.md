@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.2 – 2026-12-05
+
+### Changed
+- HACS validation added as a GitHub Action (all checks pass); release for the submission to the default catalog. No functional changes.
+
 ## 2.0.1 – 2026-12-05
 
 ### Changed

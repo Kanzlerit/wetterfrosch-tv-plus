@@ -48,7 +48,7 @@
  *    auf der Videowand, Klick = 2-h-Grafik; Schirm, REGEN-Spalte der ICON-D2-Kachel und Moderationskarte nutzen das Radar
  */
 (() => {
-const VERSION = "2.0.1";
+const VERSION = "2.0.2";
 const BASED_ON = "Wetterfrosch TV 1.1.0";
 const COPYRIGHT = "© Andreas Lerg – www.energiewende-tipps.de", COPY_URL = "https://www.energiewende-tipps.de";
 const ORIG_URL = "https://github.com/Andlerg/wetterfrosch-card";
