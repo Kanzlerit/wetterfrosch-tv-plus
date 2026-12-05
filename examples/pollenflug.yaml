@@ -1,0 +1,76 @@
+################################################################################
+# Pollenflug für Wetterfrosch TV Plus (Card-Option `pollen_sensor`)
+#
+# Quelle: Pollenflug-Gefahrenindex des Deutschen Wetterdienstes (DWD Open Data, frei)
+#   https://opendata.dwd.de/climate_environment/health/alerts/s31fg.json
+#   8 Pollenarten, Stufen 0 / 0-1 / 1 / 1-2 / 2 / 2-3 / 3 für heute, morgen, übermorgen.
+#   Der DWD veröffentlicht einmal täglich gegen 11 Uhr (freitags auch für Sonntag).
+#
+# Region: der DWD gibt den Index je Teilregion aus – unten `teilregion` anpassen:
+#   11 Inseln/Marschen SH · 12 Geest/Hamburg · 20 Mecklenburg-Vorpommern
+#   31 Westl. Niedersachsen/Bremen · 32 Östl. Niedersachsen · 41 Rhein.-Westf. Tiefland
+#   42 Ostwestfalen · 43 Mittelgebirge NRW · 50 Brandenburg/Berlin
+#   61 Tiefland Sachsen-Anhalt · 62 Harz · 71 Tiefland Thüringen · 72 Mittelgebirge Thüringen
+#   81 Tiefland Sachsen · 82 Mittelgebirge Sachsen · 91 Nordhessen/hess. Mittelgebirge · 92 Rhein-Main
+#   101 Rhein/Pfalz/Nahe/Mosel · 102 Mittelgebirge Rheinland-Pfalz · 103 Saarland
+#   111 Oberrhein/unteres Neckartal · 112 Hohenlohe/mittlerer Neckar/Oberschwaben · 113 Mittelgebirge BW
+#   121 Allgäu/Oberbayern/Bay. Wald · 122 Donauniederungen
+#   123 Bayern nördl. der Donau, o. Bayr. Wald, o. Mainfranken · 124 Mainfranken
+#
+# sensor.pollenflug
+#   Zustand  = höchste Stufe heute (0–3, Zwischenstufen als ,5)
+#   Attribute: region, types[] (Namen), today[] / tomorrow[] / dayafter[] (Zahlen, -1 = keine Angabe),
+#              dwd_update (Stand laut DWD), last_ok (letzter erfolgreicher Abruf)
+# Abruf beim Start und alle 3 Stunden (die Datei ist ~10 KB).
+################################################################################
+
+rest_command:
+  pollenflug_dwd:
+    url: "https://opendata.dwd.de/climate_environment/health/alerts/s31fg.json"
+    method: get
+    timeout: 30
+
+template:
+  - triggers:
+      - trigger: time_pattern
+        hours: "/3"
+        minutes: 7
+      - trigger: time
+        at: "11:20:00"
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: event_template_reloaded
+    actions:
+      - action: rest_command.pollenflug_dwd
+        response_variable: pf
+        continue_on_error: true
+      - variables:
+          teilregion: 123
+          # Schlüssel in der DWD-Datei (ohne Umlaute); Anzeigenamen in `types`
+          names: ["Hasel", "Erle", "Esche", "Birke", "Graeser", "Roggen", "Beifuss", "Ambrosia"]
+          ok: "{{ pf is defined and pf.status == 200 and pf.content is mapping and pf.content.content is defined }}"
+          reg: >-
+            {{ (pf.content.content | selectattr('partregion_id', 'eq', teilregion) | list | first) if ok else none }}
+          # „0-1“ → 0,5 · „-1“ / fehlt → -1
+          conv: "{{ {'0': 0, '0-1': 0.5, '1': 1, '1-2': 1.5, '2': 2, '2-3': 2.5, '3': 3} }}"
+          day: >-
+            {% set out = namespace(d={}) %}
+            {% for k in ['today', 'tomorrow', 'dayafter_to'] %}{% set ns = namespace(v=[]) %}
+              {% for n in names %}{% set ns.v = ns.v + [conv.get((reg.Pollen[n][k] if reg and reg.Pollen[n] is defined else '-1') | string, -1)] %}{% endfor %}
+              {% set out.d = dict(out.d, **{k: ns.v}) %}{% endfor %}{{ out.d }}
+    sensor:
+      - name: "Pollenflug"
+        unique_id: pollenflug_dwd
+        icon: mdi:flower-pollen
+        state: >-
+          {% if reg %}{{ day.today | max }}{% else %}{{ this.state | float(0) }}{% endif %}
+        attributes:
+          region: >-
+            {{ (reg.region_name ~ ' – ' ~ reg.partregion_name) if reg else this.attributes.region | default('') }}
+          types: "{{ ['Hasel', 'Erle', 'Esche', 'Birke', 'Gräser', 'Roggen', 'Beifuß', 'Ambrosia'] }}"
+          today: "{{ day.today if reg else this.attributes.today | default([]) }}"
+          tomorrow: "{{ day.tomorrow if reg else this.attributes.tomorrow | default([]) }}"
+          dayafter: "{{ day.dayafter_to if reg else this.attributes.dayafter | default([]) }}"
+          dwd_update: "{{ pf.content.last_update if ok else this.attributes.dwd_update | default(none) }}"
+          last_ok: "{{ now().isoformat() if reg else this.attributes.last_ok | default(none) }}"

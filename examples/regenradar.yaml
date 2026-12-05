@@ -1,0 +1,116 @@
+################################################################################
+# Regenradar (jetzt bis +2 h) für Wetterfrosch TV Plus (Card-Option `radar_sensor`)
+#
+# Quelle: Radar-Nowcast des Deutschen Wetterdienstes (RADOLAN RV, 5-Minuten-Schritte)
+#         über die freie Bright-Sky-API (https://brightsky.dev), ohne Schlüssel
+# Gebiet: ca. 3 × 3 km um den Standort (distance=1000) – je Zeitschritt zählt die
+#         stärkste Zelle, damit ein Schauer am Ortsrand nicht übersehen wird
+#
+# sensor.regenradar
+#   Zustand  = Niederschlag im aktuellen 5-Minuten-Schritt in mm/h
+#   Attribute: time[] (Unix-Sekunden), mmh[] (mm/h je 5-min-Schritt, 25 Werte),
+#              rain_in (Minuten bis Niederschlag ≥ 0,1 mm/h; 0 = jetzt; -1 = 2 h trocken),
+#              max_mmh, sum_mm (Summe der 2 h), last_ok (letzter erfolgreicher Abruf),
+#              simulation (true, solange die Simulation läuft)
+# Abruf alle 5 Minuten (ca. 4 KB); fällt Bright Sky aus, bleiben die letzten Werte
+# stehen – ist last_ok älter als 20 min, zeigt die Karte die rote STÖRUNG-Karte.
+#
+# Simulation zum Testen: Helfer input_boolean.regenradar_simulation einschalten
+#   (Einstellungen → Geräte & Dienste → Helfer, oder Knopf im ?-Fenster der Karte).
+#   Dann zieht alle 14 s ein Schauer einen 5-Minuten-Schritt näher heran und durch
+#   (ein Durchgang = 7 min); die Stärke wechselt je Durchgang: leicht (max 2,7 mm/h)
+#   → mäßig (9 mm/h) → Starkregen (18 mm/h). Echte Daten werden weiter alle 5 min
+#   abgerufen; ausschalten = sofort wieder echte Daten.
+#
+# Der Standort kommt automatisch aus Home Assistant (zone.home) – nichts anzupassen.
+################################################################################
+
+rest_command:
+  regenradar_brightsky:
+    # Standort = Home-Assistant-Standort (Einstellungen → System → Allgemein), auf ~1 km gerundet
+    url: "https://api.brightsky.dev/radar?lat={{ state_attr('zone.home','latitude') | round(2) }}&lon={{ state_attr('zone.home','longitude') | round(2) }}&distance=1000&format=plain"
+    method: get
+    timeout: 20
+
+template:
+  - triggers:
+      - trigger: time_pattern
+        minutes: "/5"
+        id: abruf
+      - trigger: homeassistant
+        event: start
+        id: abruf
+      - trigger: event
+        event_type: event_template_reloaded
+        id: abruf
+      - trigger: state
+        entity_id: input_boolean.regenradar_simulation
+        id: abruf
+      # Simulation: alle 5 s neu berechnen, der Schauer rückt alle 14 s einen Schritt vor
+      - trigger: time_pattern
+        seconds: "/5"
+        id: sim
+    # der Simulationstakt zählt nur, solange die Simulation läuft
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.id != 'sim' or is_state('input_boolean.regenradar_simulation', 'on') }}"
+    actions:
+      - variables:
+          rr: null
+      # im Simulationstakt nicht bei Bright Sky abrufen
+      - if:
+          - condition: template
+            value_template: "{{ trigger.id != 'sim' }}"
+        then:
+          - action: rest_command.regenradar_brightsky
+            response_variable: rr_resp
+            continue_on_error: true
+          - variables:
+              rr: "{{ rr_resp if rr_resp is defined else none }}"
+      - variables:
+          ok: >-
+            {{ rr is mapping and rr.status == 200 and rr.content is mapping
+               and rr.content.radar is defined and rr.content.radar | count > 0 }}
+          sim: "{{ is_state('input_boolean.regenradar_simulation', 'on') }}"
+          n: "{{ now().timestamp() }}"
+          t: >-
+            {% if sim %}{% set r0 = ((n // 300) * 300) | int %}{% set ns = namespace(t=[]) %}{% for k in range(25) %}{% set ns.t = ns.t + [r0 + k * 300] %}{% endfor %}{{ ns.t }}
+            {% elif ok %}{{ rr.content.radar | map(attribute='timestamp') | map('as_timestamp') | map('int') | list }}
+            {% else %}{{ this.attributes.time | default([]) }}{% endif %}
+          # Bright Sky liefert 0,01 mm je 5 min → × 0,12 = mm/h
+          # Simulation: Schauer wandert alle 14 s einen Schritt näher; Stärke je Durchgang (7 min) 15 % / 50 % / 100 %
+          v: >-
+            {% if sim %}
+              {% set shape = [0.3, 0.8, 1.5, 3, 6, 12, 18, 9, 4, 1.5, 0.6, 0.2] %}
+              {% set f = [0.15, 0.5, 1.0][((n // 420) | int) % 3] %}
+              {% set s = 24 - ((n // 14) | int) % 30 %}
+              {% set ns = namespace(v=[]) %}{% for k in range(25) %}{% set j = k - s %}
+              {% set ns.v = ns.v + [((shape[j] * f) | round(2)) if 0 <= j < shape | count else 0] %}{% endfor %}{{ ns.v }}
+            {% elif ok %}{% set ns = namespace(v=[]) %}
+              {% for r in rr.content.radar %}{% set ns.v = ns.v + [((r.precipitation_5 | map('max') | max) * 0.12) | round(2)] %}{% endfor %}
+              {{ ns.v }}
+            {% else %}{{ this.attributes.mmh | default([]) }}{% endif %}
+          # nur Schritte, die noch nicht vorbei sind
+          idx: >-
+            {% set ns = namespace(i=[]) %}{% for k in range(t | count) %}{% if t[k] + 300 > n %}{% set ns.i = ns.i + [k] %}{% endif %}{% endfor %}{{ ns.i }}
+          vv: >-
+            {% set ns = namespace(l=[]) %}{% for k in idx %}{% set ns.l = ns.l + [v[k]] %}{% endfor %}{{ ns.l }}
+          cur: "{{ vv[0] if vv | count > 0 else 0 }}"
+          first_rain: >-
+            {% set ns = namespace(f=-1) %}{% for k in idx %}{% if ns.f < 0 and v[k] >= 0.1 %}{% set ns.f = k %}{% endif %}{% endfor %}{{ ns.f }}
+    sensor:
+      - name: "Regenradar"
+        unique_id: regenradar_brightsky
+        icon: mdi:weather-pouring
+        unit_of_measurement: "mm/h"
+        state_class: measurement
+        state: "{{ cur }}"
+        attributes:
+          time: "{{ t }}"
+          mmh: "{{ v }}"
+          rain_in: >-
+            {{ -1 if first_rain < 0 else [0, ((t[first_rain] - n) / 60) | round(0) | int] | max }}
+          max_mmh: "{{ vv | max if vv | count > 0 else 0 }}"
+          sum_mm: "{{ ((vv | sum) / 12) | round(2) }}"
+          last_ok: "{{ now().isoformat() if ok else this.attributes.last_ok | default(none) }}"
+          simulation: "{{ sim }}"

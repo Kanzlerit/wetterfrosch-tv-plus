@@ -1,0 +1,48 @@
+# Optionale REST-Sensoren für Wetterfrosch TV Plus
+# Nur nötig, wenn die Karte die Zusatzdaten NICHT direkt im Browser holen soll (open_meteo: false).
+# In configuration.yaml unter "rest:" einfügen – der Standort kommt automatisch aus Home Assistant (zone.home, auf ~1 km gerundet),
+# danach Entwicklerwerkzeuge → YAML → "REST-Entitäten und Benachrichtigungsdienste" neu laden.
+#
+# Karte:
+#   uv_sensor: sensor.uv_index_open_meteo
+#   icon_d2: sensor.icon_d2_lokalvorhersage
+#   pressure_sensor: sensor.luftdruck_verlauf_open_meteo
+
+rest:
+  # UV-Index mit und ohne Wolken, 48 Stunden
+  - resource_template: "https://api.open-meteo.com/v1/forecast?latitude={{ state_attr('zone.home','latitude') | round(2) }}&longitude={{ state_attr('zone.home','longitude') | round(2) }}&current=uv_index&hourly=uv_index,uv_index_clear_sky&forecast_hours=48&timeformat=unixtime&timezone=UTC"
+    scan_interval: 1800
+    timeout: 20
+    sensor:
+      - name: "UV-Index Open-Meteo"
+        unique_id: uv_index_open_meteo
+        value_template: "{{ value_json.current.uv_index }}"
+        state_class: measurement
+        icon: mdi:sun-wireless
+        json_attributes_path: "$.hourly"
+        json_attributes: [time, uv_index, uv_index_clear_sky]
+
+  # DWD ICON-D2 (2 km, nur Mitteleuropa), 48 Stunden
+  - resource_template: "https://api.open-meteo.com/v1/forecast?latitude={{ state_attr('zone.home','latitude') | round(2) }}&longitude={{ state_attr('zone.home','longitude') | round(2) }}&models=icon_d2&hourly=temperature_2m,dew_point_2m,soil_temperature_0cm,relative_humidity_2m,cloud_cover_low,cloud_cover,wind_speed_10m,precipitation,showers,weather_code,cape,lightning_potential&forecast_hours=48&timeformat=unixtime&timezone=UTC"
+    scan_interval: 1800
+    timeout: 20
+    sensor:
+      - name: "ICON-D2 Lokalvorhersage"
+        unique_id: icon_d2_lokalvorhersage
+        value_template: "{{ value_json.hourly.time | count }}"
+        icon: mdi:weather-cloudy-alert
+        json_attributes_path: "$.hourly"
+        json_attributes: [time, temperature_2m, dew_point_2m, soil_temperature_0cm, relative_humidity_2m, cloud_cover_low, cloud_cover,
+                          wind_speed_10m, precipitation, showers, weather_code, cape, lightning_potential]
+
+  # Luftdruck und Wind: 7 Tage zurück, 7 Tage voraus (3-Stunden-Schritte)
+  - resource_template: "https://api.open-meteo.com/v1/forecast?latitude={{ state_attr('zone.home','latitude') | round(2) }}&longitude={{ state_attr('zone.home','longitude') | round(2) }}&hourly=pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m&past_days=7&forecast_days=7&temporal_resolution=hourly_3&timeformat=unixtime&timezone=UTC"
+    scan_interval: 3600
+    timeout: 20
+    sensor:
+      - name: "Luftdruck Verlauf Open-Meteo"
+        unique_id: luftdruck_verlauf_open_meteo
+        value_template: "{{ value_json.hourly.time | count }}"
+        icon: mdi:gauge
+        json_attributes_path: "$.hourly"
+        json_attributes: [time, pressure_msl, wind_speed_10m, wind_gusts_10m, wind_direction_10m]

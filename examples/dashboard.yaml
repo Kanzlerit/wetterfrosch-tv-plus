@@ -1,0 +1,20 @@
+# Beispiel: eigene Ansicht nur mit Wetterfrosch TV Plus (Ansichtstyp Panel)
+views:
+  - title: Wetter
+    path: wetter
+    type: panel
+    icon: mdi:weather-partly-cloudy
+    cards:
+      - type: custom:wetterfrosch-plus-card
+        weather: weather.forecast_home
+        location_name: Musterstadt
+        language: de
+        warning_level: sensor.musterstadt_aktuelle_warnstufe
+        prewarning_level: sensor.musterstadt_vorwarnstufe
+        tiles:
+          - name: Garten
+            entity: sensor.garten_temperatur
+            entity2: sensor.garten_luftfeuchtigkeit
+            label2: Luftfeuchte
+          - name: PV-Leistung
+            entity: sensor.pv_leistung

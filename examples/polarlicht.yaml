@@ -1,0 +1,107 @@
+################################################################################
+# Polarlicht-Vorhersage für Wetterfrosch TV Plus (Card-Option `aurora_sensor`)
+#
+# Quelle: NOAA Space Weather Prediction Center (frei, ohne Schlüssel)
+#   - Kp-Index 7 Tage zurück + 3 Tage Vorhersage in 3-h-Schritten (UTC)
+#   - Kp-Schätzung minütlich (live)
+#
+# sensor.polarlicht_kp
+#   Zustand  = aktueller geschätzter Kp-Wert (live, letzte Minute)
+#   Attribute: time[] (Unix-Sekunden, Beginn des 3-h-Fensters), kp[], src[]
+#              (o = gemessen, e = geschätzt, p = vorhergesagt), kp_max_1h,
+#              simulation (true, solange die Simulation läuft),
+#              last_ok (Zeitpunkt des letzten vollständigen Abrufs)
+# Abruf alle 15 Minuten; fällt NOAA aus, bleiben die letzten Werte stehen.
+# Ist last_ok älter als 45 min, zeigt die Karte die rote STÖRUNG-Karte.
+#
+# Simulation zum Testen: Helfer input_boolean.polarlicht_simulation einschalten
+#   (Einstellungen → Geräte & Dienste → Helfer). Dann ersetzt der Sensor alle 20 s
+#   den Kp-Wert für jetzt und die nächsten 15 Stunden durch 4,0 → 4,5 → … → 7,5
+#   (danach wieder von vorn). Ausschalten = sofort wieder echte Daten.
+################################################################################
+
+rest_command:
+  noaa_kp_vorhersage:
+    url: "https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json"
+    method: get
+    timeout: 20
+  noaa_kp_aktuell:
+    url: "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json"
+    method: get
+    timeout: 20
+
+template:
+  - triggers:
+      - trigger: time_pattern
+        minutes: "/15"
+        id: abruf
+      - trigger: homeassistant
+        event: start
+        id: abruf
+      - trigger: event
+        event_type: event_template_reloaded
+        id: abruf
+      - trigger: state
+        entity_id: input_boolean.polarlicht_simulation
+        id: abruf
+      - trigger: time_pattern
+        seconds: "/20"
+        id: sim
+    # der 20-s-Takt zählt nur, solange die Simulation läuft
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.id != 'sim' or is_state('input_boolean.polarlicht_simulation', 'on') }}"
+    actions:
+      - action: rest_command.noaa_kp_vorhersage
+        response_variable: fc
+        continue_on_error: true
+      - action: rest_command.noaa_kp_aktuell
+        response_variable: cur
+        continue_on_error: true
+      - variables:
+          fc_ok: "{{ fc is defined and fc.status == 200 and fc.content is list and fc.content | count > 0 }}"
+          cur_list: "{{ cur.content if cur is defined and cur.status == 200 and cur.content is list else [] }}"
+          sim: "{{ is_state('input_boolean.polarlicht_simulation', 'on') }}"
+          sim_kp: "{{ 4 + 0.5 * ((now().timestamp() // 20) % 8) }}"
+          fc_time: >-
+            {{ fc.content | map(attribute='time_tag') | map('regex_replace', '$', '+00:00') | map('as_timestamp') | map('int') | list
+               if fc_ok else this.attributes.time | default([]) }}
+          fc_kp_raw: >-
+            {{ fc.content | map(attribute='kp') | map('float', 0) | list if fc_ok else this.attributes.kp_raw | default(this.attributes.kp | default([])) }}
+          fc_src_raw: >-
+            {{ fc.content | map(attribute='observed') | map('first') | list if fc_ok else this.attributes.src_raw | default(this.attributes.src | default([])) }}
+          # Simulation: Kp für das laufende 3-h-Fenster und die nächsten 15 h ersetzen
+          fc_kp: >-
+            {% set n = now().timestamp() %}{% set ns = namespace(k=[]) %}
+            {% for i in range(fc_time | count) %}
+              {% set hit = sim and fc_time[i] + 10800 > n and fc_time[i] < n + 54000 %}
+              {% set ns.k = ns.k + [sim_kp if hit else fc_kp_raw[i]] %}
+            {% endfor %}{{ ns.k }}
+          fc_src: >-
+            {% set n = now().timestamp() %}{% set ns = namespace(s=[]) %}
+            {% for i in range(fc_time | count) %}
+              {% set hit = sim and fc_time[i] + 10800 > n and fc_time[i] < n + 54000 %}
+              {% set ns.s = ns.s + [(('e' if fc_time[i] <= n else 'p') if hit else fc_src_raw[i])] %}
+            {% endfor %}{{ ns.s }}
+    sensor:
+      - name: "Polarlicht Kp"
+        unique_id: polarlicht_kp_noaa
+        icon: mdi:star-shooting-outline
+        state_class: measurement
+        state: >-
+          {% if sim %}{{ sim_kp }}
+          {% elif cur_list | count > 0 %}{{ (cur_list[-1].estimated_kp | float(0)) | round(2) }}
+          {% else %}{{ this.state | float(none) }}{% endif %}
+        attributes:
+          time: "{{ fc_time }}"
+          kp: "{{ fc_kp }}"
+          src: "{{ fc_src }}"
+          kp_raw: "{{ fc_kp_raw }}"
+          src_raw: "{{ fc_src_raw }}"
+          kp_max_1h: >-
+            {% if sim %}{{ sim_kp }}
+            {% elif cur_list | count > 0 %}{{ cur_list[-60:] | map(attribute='estimated_kp') | map('float', 0) | max }}
+            {% else %}{{ this.attributes.kp_max_1h | default(none) }}{% endif %}
+          simulation: "{{ sim }}"
+          last_ok: >-
+            {{ now().isoformat() if fc_ok and cur_list | count > 0 else this.attributes.last_ok | default(none) }}
