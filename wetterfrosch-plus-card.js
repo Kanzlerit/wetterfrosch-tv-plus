@@ -48,7 +48,7 @@
  *    auf der Videowand, Klick = 2-h-Grafik; Schirm, REGEN-Spalte der ICON-D2-Kachel und Moderationskarte nutzen das Radar
  */
 (() => {
-const VERSION = "2.0.2";
+const VERSION = "2.1.0";
 const BASED_ON = "Wetterfrosch TV 1.1.0";
 const COPYRIGHT = "© Andreas Lerg – www.energiewende-tipps.de", COPY_URL = "https://www.energiewende-tipps.de";
 const ORIG_URL = "https://github.com/Andlerg/wetterfrosch-card";
@@ -217,6 +217,7 @@ const I18N = {
       t5: "Kamera", t6: "bloßes Auge möglich", t7: "gute Chance", obs: "gemessen", pred: "Vorhersage", cc: "Wolken % (ICON-D2)", night: "Nacht (Sonne unter −12°)",
       note: "Für ca. 49–52° N · Vorhersage über 24 h hinaus unsicher (Ankunft von Sonnenstürmen ±6–12 h)", srcL: "Daten: NOAA SWPC · Bewölkung: DWD ICON-D2", noData: "Keine Kp-Daten",
       simOff: "Polarlicht-Simulation starten (Kp 4 → 7,5)", simOn: "Polarlicht-Simulation läuft – beenden", simBusy: "wird geschaltet …" },
+    d5p: { title: "5-Tage-Trend · alle 2 Stunden", sub: "TEMPERATUR · REGEN (MM IN 2 H / WAHRSCHEINLICHKEIT) · WIND (BÖEN)", load: "Vorhersage wird geladen …", err: "Vorhersage konnte nicht geladen werden", off: "Open-Meteo ist abgeschaltet (open_meteo: false)", src: "Quelle: Open-Meteo (Modell best_match, in Deutschland DWD ICON)", sum: "Regen" },
     evp: { title: "Verdunstung & Luftfeuchte", sub: "72 STUNDEN ZURÜCK UND 72 STUNDEN VORAUS · OBEN TAGESSUMME TATSÄCHLICH / POTENZIELL",
       ev: "Verdunstung (mm pro Stunde)", hum: "Luftfeuchte (%)", act: "tatsächliche Verdunstung", pot: "potenzielle Verdunstung (Gras, ET₀)", humL: "Luftfeuchte",
       dash: "gestrichelt/hell = Vorhersage · lila = Tau", past: "Letzte 72 h", next: "Nächste 72 h", potS: "potenziell", humNow: "Luftfeuchte jetzt", range: "Spanne",
@@ -249,7 +250,7 @@ const I18N = {
       moonBad: "stört", moonOk: "stört kaum", moonDown: "dann schon untergegangen", sky: "Himmel", over: "Höhepunkt vorbei", activeTo: "aktiv bis", peakOf: "Höhepunkt der",
       tip: "am besten liegend, abseits von Straßenlicht, Augen 20 min an die Dunkelheit gewöhnen", src: "Daten: IMO-Liste der Meteorströme",
       simOff: "Sternschnuppen-Simulation starten (Perseiden)", simOn: "Sternschnuppen-Simulation läuft – beenden" },
-    nina: { title: "Warnungen aus der Warn-App NINA", sev: { extreme: "EXTREME GEFAHR", severe: "GEFAHR", moderate: "WARNUNG", minor: "INFORMATION" },
+    nina: { title: "Warnungen aus der Warn-App NINA", sev: { extreme: "EXTREME GEFAHR", severe: "GEFAHR", moderate: "WARNUNG", minor: "INFORMATION", pre: "VORWARNUNG" },
       since: "seit", tap: "Antippen: ganze Meldung mit Handlungsempfehlungen", actions: "Handlungsempfehlungen", more: "Weitere Informationen",
       none: "Zurzeit keine NINA-Warnung.", src: "Quelle: Warn-App NINA (Bundesamt für Bevölkerungsschutz und Katastrophenhilfe) – maßgeblich sind die Meldungen der Behörden.",
       simOff: "NINA-Simulation starten", simOn: "NINA-Simulation läuft – beenden",
@@ -376,6 +377,7 @@ const I18N = {
       t5: "camera", t6: "maybe naked eye", t7: "good chance", obs: "observed", pred: "forecast", cc: "cloud % (ICON-D2)", night: "night (sun below −12°)",
       note: "For about 49–52° N · forecast beyond 24 h is uncertain (storm arrival ±6–12 h)", srcL: "Data: NOAA SWPC · clouds: DWD ICON-D2", noData: "No Kp data",
       simOff: "Start aurora simulation (Kp 4 → 7.5)", simOn: "Aurora simulation running – stop", simBusy: "switching …" },
+    d5p: { title: "5-day trend · every 2 hours", sub: "TEMPERATURE · RAIN (MM IN 2 H / PROBABILITY) · WIND (GUSTS)", load: "Loading forecast …", err: "Forecast could not be loaded", off: "Open-Meteo is switched off (open_meteo: false)", src: "Source: Open-Meteo (best_match model, DWD ICON in Germany)", sum: "Rain" },
     evp: { title: "Evaporation & humidity", sub: "72 HOURS BACK AND 72 HOURS AHEAD · TOP: DAILY SUM ACTUAL / POTENTIAL",
       ev: "Evaporation (mm per hour)", hum: "Humidity (%)", act: "actual evapotranspiration", pot: "potential evaporation (grass, ET₀)", humL: "Humidity",
       dash: "dashed/light = forecast · purple = dew", past: "Last 72 h", next: "Next 72 h", potS: "potential", humNow: "Humidity now", range: "range",
@@ -408,7 +410,7 @@ const I18N = {
       moonBad: "disturbs", moonOk: "hardly disturbs", moonDown: "set by then", sky: "Sky", over: "peak is over", activeTo: "active until", peakOf: "peak of the",
       tip: "best lying down, away from street lights, let your eyes adapt for 20 min", src: "Data: IMO meteor shower list",
       simOff: "Start shooting star simulation (Perseids)", simOn: "Shooting star simulation running – stop" },
-    nina: { title: "Warnings from the NINA warning app", sev: { extreme: "EXTREME DANGER", severe: "DANGER", moderate: "WARNING", minor: "INFORMATION" },
+    nina: { title: "Warnings from the NINA warning app", sev: { extreme: "EXTREME DANGER", severe: "DANGER", moderate: "WARNING", minor: "INFORMATION", pre: "ADVANCE WARNING" },
       since: "since", tap: "Tap: full message with recommended actions", actions: "Recommended actions", more: "More information",
       none: "No NINA warning at the moment.", src: "Source: NINA warning app (German Federal Office of Civil Protection) – official messages take precedence.",
       simOff: "Start NINA simulation", simOn: "NINA simulation running – stop",
@@ -1114,6 +1116,10 @@ class WetterfroschCard extends HTMLElement {
     const X = S(), E = X.evb, R = X.rr, out = [], add = (key, short, bg, fg, ban) => { if (ban) out.push({ key, short, bg, fg, ban }); };
     const w = D.warns[0];
     if (w) add("dwd", `⚠ ${E.dwd} ${w.level}`, WCOL[w.level], w.level === 1 ? "#1c2233" : "#fff", this._warnBanner(D));
+    /* Plus: NINA-Vorwarnungen als Schild (große Warnungen stehen auf der Videowand) */
+    const PW = this._c.nina || this._c.nina_simulation ? this._nina().filter(x => x.pre) : [];
+    if (PW.length) { const hl = this._ninaTxt(PW[0].headline);
+      add("nina", `⚠ NINA · ${hl.length > 30 ? hl.slice(0, 29) + "…" : hl}${PW.length > 1 ? ` (+${PW.length - 1})` : ""}`, "#f9c513", "#1c2233", this._ninaBanner(PW)); }
     if (D.lt) { const rr = D.rr, inM = rr && rr.start && rr.inMin > 0 ? rr.inMin : null;
       add("lt", `⚡ ${E.lt} ${inM != null ? `${E.in} ${inM} ${E.min}` : `${Math.round(D.lt.d)} km`}`, D.lt.d <= 15 ? "#4a1d6e" : "#2b2350", "#fff", this._ltBanner(D)); }
     if (D.rr && D.rr.start) { const r = D.rr, k = r.kind || "rain";
@@ -1505,6 +1511,7 @@ class WetterfroschCard extends HTMLElement {
       if (el.getAttribute("data-tile") != null) { const v = el.getAttribute("data-tile");
         if (v === "evap") { this._pop = { kind: v }; this._render(); this._evapFetch(); return; }
         if (v === "sunv") { this._pop = { kind: v }; this._render(); this._sunvFetch(); return; }
+        if (v === "d5") { this._pop = { kind: v }; this._render(); this._d5Fetch(); return; }
         if (v === "local" || v === "uv" || v === "press" || v === "wind" || v === "aurora" || v === "nina" || v === "radar") { this._pop = { kind: v }; this._render(); } else this._openPop(v); return; }
       if (el.getAttribute("data-stop") != null) return;
       if (el.classList && el.classList.contains("pop")) { this._closePop(); return; }
@@ -2071,21 +2078,31 @@ class WetterfroschCard extends HTMLElement {
         areas: a.affected_areas || sib("affected_areas") || "", web: a.web || sib("more_info_url") || "", start: a.start || a.sent || null, expires: a.expires || null };
       /* DWD-Wetterwarnungen laufen schon oben als Laufschrift */
       if (this._c.nina_dwd !== true && (/^dwd/i.test(w.id) || /Wetterdienst/i.test(w.sender))) return;
+      /* Vorwarnungen / Informationen / Meldestufe 1: nur Schild in der Kopfzeile, die Videowand bleibt beim Wetter */
+      w.pre = w.severity === "minor" || /vorwarnung|vorinformation|meldestufe\s*1\b/i.test(this._ninaTxt(w.headline));
       out.push(w); });
     return out.sort((x, y) => (rank[y.severity] || 0) - (rank[x.severity] || 0));
   }
   _ninaTxt(t) { return String(t || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\n{3,}/g, "\n\n").trim(); }
-  _ninaCol(sev) { return { extreme: ["#6a1b9a", "#fff"], severe: ["#c62828", "#fff"], moderate: ["#ef6c00", "#fff"], minor: ["#f9c513", "#1c2233"] }[sev] || ["#c62828", "#fff"]; }
+  _ninaCol(sev) { return { extreme: ["#6a1b9a", "#fff"], severe: ["#c62828", "#fff"], moderate: ["#ef6c00", "#fff"], minor: ["#f9c513", "#1c2233"], pre: ["#f9c513", "#1c2233"] }[sev] || ["#c62828", "#fff"]; }
+  _ninaKey(w) { return w.pre && !["minor", "moderate", "severe", "extreme"].includes(w.severity) ? "pre" : w.severity; }
+  /* Kopfzeilen-Laufschrift für Vorwarnungen (Videowand bleibt beim Wetter) */
+  _ninaBanner(PW) {
+    if (!PW.length) return "";
+    const N = S().nina, w = PW[0];
+    const parts = PW.map(x => [this._ninaTxt(x.headline), [this._ninaWhen(x), this._ninaTxt(x.areas)].filter(Boolean).join(" · "), this._ninaTxt(x.desc).replace(/\s*\n+\s*/g, " ")].filter(Boolean).join(" – ")).join("     ◆     ");
+    return `<div class="wban top" data-tile="nina" style="cursor:pointer;background:linear-gradient(90deg,#8a6a00,#d9a800 55%,#f9c513);color:#1c2233"><b style="background:#1c2233;color:#f9c513">⚠ NINA · ${w.sim ? "🧪 SIMULATION · " : ""}${esc(N.sev[this._ninaKey(w)] || N.sev.pre)}</b><span>${esc(parts)}     ◆     ${esc(S().rr.tap)}</span></div>`;
+  }
   _ninaWhen(w) {
     const X = S(), N = X.nina, d = v => { const t = v ? new Date(v) : null; return t && !isNaN(t) ? `${dhm(t)}${X.oclock}` : ""; };
     const a = d(w.start), b = d(w.expires);
     return a && b ? `${a} – ${b}` : a ? `${N.since} ${a}` : b ? `${X.tk.until} ${b}` : "";
   }
   _ninaWall(NW) {
-    const N = S().nina, i = NW.length > 1 ? Math.floor(Date.now() / 15000) % NW.length : 0, w = NW[i], [bg, fg] = this._ninaCol(w.severity);
+    const N = S().nina, i = NW.length > 1 ? Math.floor(Date.now() / 15000) % NW.length : 0, w = NW[i], [bg, fg] = this._ninaCol(this._ninaKey(w));
     const meta = [this._ninaWhen(w), this._ninaTxt(w.areas)].filter(Boolean).join(" · ");
     return `<g data-tile="nina" class="tile"><foreignObject x="0" y="0" width="960" height="320"><div xmlns="http://www.w3.org/1999/xhtml" class="ninaw" style="background:${bg};color:${fg}">
-      <div class="nh"><span class="nb" style="background:${fg};color:${bg}">⚠ NINA · ${esc(N.sev[w.severity] || N.sev.severe)}</span>${w.sim ? `<span class="nsim">🧪 SIMULATION</span>` : ""}<span class="ns">${esc(w.sender)}</span>${NW.length > 1 ? `<span class="nn">${i + 1}/${NW.length}</span>` : ""}</div>
+      <div class="nh"><span class="nb" style="background:${fg};color:${bg}">⚠ NINA · ${esc(N.sev[this._ninaKey(w)] || N.sev.severe)}</span>${w.sim ? `<span class="nsim">🧪 SIMULATION</span>` : ""}<span class="ns">${esc(w.sender)}</span>${NW.length > 1 ? `<span class="nn">${i + 1}/${NW.length}</span>` : ""}</div>
       <div class="nt">${esc(this._ninaTxt(w.headline))}</div>
       ${meta ? `<div class="nm">${esc(meta)}</div>` : ""}
       <div class="nd">${esc(this._ninaTxt(w.desc))}</div>
@@ -2093,8 +2110,8 @@ class WetterfroschCard extends HTMLElement {
   }
   _ninaPopHtml() {
     const N = S().nina, NW = this._nina();
-    const body = NW.length ? NW.map(w => { const [bg, fg] = this._ninaCol(w.severity), meta = [this._ninaWhen(w), this._ninaTxt(w.areas)].filter(Boolean).join(" · ");
-      return `<div class="nwi"><div class="nwh" style="background:${bg};color:${fg}">⚠ ${w.sim ? "🧪 SIMULATION · " : ""}${esc(N.sev[w.severity] || N.sev.severe)}${w.sender ? ` · ${esc(w.sender)}` : ""}</div>
+    const body = NW.length ? NW.map(w => { const [bg, fg] = this._ninaCol(this._ninaKey(w)), meta = [this._ninaWhen(w), this._ninaTxt(w.areas)].filter(Boolean).join(" · ");
+      return `<div class="nwi"><div class="nwh" style="background:${bg};color:${fg}">⚠ ${w.sim ? "🧪 SIMULATION · " : ""}${esc(N.sev[this._ninaKey(w)] || N.sev.severe)}${w.sender ? ` · ${esc(w.sender)}` : ""}</div>
         <h3>${esc(this._ninaTxt(w.headline))}</h3>${meta ? `<div class="nwm">${esc(meta)}</div>` : ""}
         ${w.desc ? `<p>${esc(this._ninaTxt(w.desc))}</p>` : ""}
         ${w.actions ? `<h4>${esc(N.actions)}</h4><p>${esc(this._ninaTxt(w.actions))}</p>` : ""}
@@ -2314,6 +2331,67 @@ class WetterfroschCard extends HTMLElement {
     }
     return `<div class="pop"><div class="popbox" data-stop="1"><svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}">
       <text x="40" y="52" font-size="30" font-weight="800" fill="#3b2a1e">${P.title}</text><text x="40" y="80" class="gt">${P.sub}</text>${body}</svg>
+      <div class="popx" data-close="1">✕</div></div></div>`;
+  }
+
+  /* ---------- Plus: 5-Tage-Trend antippen → Werte alle 2 Stunden für 5 Tage (Open-Meteo, Abruf erst beim Antippen, 30 min gültig;
+     Met.no liefert stündlich nur ~48 h) ---------- */
+  async _d5Fetch() {
+    if (this._c.open_meteo === false) return;
+    if (this._d5D && !this._d5D.err && Date.now() - this._d5D.upd < OM_REFRESH) return;
+    const ll = this._omCoords(); if (!ll) { this._d5D = { err: true, upd: Date.now() }; return; }
+    this._d5Busy = true;
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${ll[0]}&longitude=${ll[1]}&hourly=temperature_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day&past_days=1&forecast_days=6&timeformat=unixtime&timezone=UTC`;
+    const j = await fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
+    this._d5Busy = false;
+    const h = j && j.hourly, g = k => (h && h[k]) || [];
+    this._d5D = h && Array.isArray(h.time) ? { t: h.time.map(x => x * 1000), tp: g("temperature_2m"), pr: g("precipitation"), pp: g("precipitation_probability"), wc: g("weather_code"),
+      ws: g("wind_speed_10m"), wg: g("wind_gusts_10m"), wd: g("wind_direction_10m"), day: g("is_day"), upd: Date.now() } : { err: true, upd: Date.now() };
+    if (this._pop && this._pop.kind === "d5" && this.isConnected) this._render();
+  }
+  _d5PopHtml() {
+    const X = S(), E = X.d5p, W = 1360, Hh = 830, d = this._d5D;
+    const msg = t => `<text x="${W / 2}" y="${Hh / 2}" text-anchor="middle" class="pl" style="font-size:24px">${t}</text>`;
+    let body = this._c.open_meteo === false ? msg(E.off) : !d || this._d5Busy ? msg(E.load) : d.err ? msg(E.err) : "";
+    if (!body) {
+      const wmo = c => c == null ? "cloudy" : c === 0 || c === 1 ? "sunny" : c === 2 ? "partlycloudy" : c === 3 ? "cloudy" : c <= 48 ? "fog" : c <= 63 ? "rainy" : c <= 65 ? "pouring"
+        : c <= 67 ? "snowy-rainy" : c <= 77 ? "snowy" : c <= 81 ? "rainy" : c === 82 ? "pouring" : c <= 86 ? "snowy" : "lightning-rainy";
+      const idx = new Map(d.t.map((t, i) => [t, i])), now = Date.now(), d0 = new Date(); d0.setHours(0, 0, 0, 0);
+      /* ein 2-h-Feld: Temperatur zur Feldstunde, Regen = Summe beider Stunden, Wahrscheinlichkeit/Böen = Maximum, Wind = Mittel, Wetter = das kräftigere */
+      const slot = t => { const ii = [idx.get(t), idx.get(t + 36e5)].filter(i => i != null && d.tp[i] != null); if (!ii.length) return null;
+        const vals = k => ii.map(i => d[k][i]).filter(v => v != null), mx = k => vals(k).length ? Math.max(...vals(k)) : null;
+        const ws = vals("ws");
+        let cond = wmo(mx("wc")); if (cond === "sunny" && d.day[ii[0]] === 0) cond = "clear-night";
+        return { tp: d.tp[ii[0]], pr: vals("pr").reduce((a, b) => a + b, 0), pp: mx("pp"), ws: ws.length ? ws.reduce((a, b) => a + b, 0) / ws.length : null, wg: mx("wg"), wd: d.wd[ii[0]], cond }; };
+      const L0 = 170, R0 = W - 30, cw = (R0 - L0) / 12, T0 = 150, rh = 124;
+      let s = "", any = 0;
+      for (let k = 0; k < 12; k++) s += `<text x="${L0 + cw * (k + .5)}" y="${T0 - 10}" text-anchor="middle" font-size="16" font-weight="800" fill="#7a5c48">${String(k * 2).padStart(2, "0")}:00</text>`;
+      for (let r = 0; r < 5; r++) {
+        const dd = new Date(d0); dd.setDate(dd.getDate() + r); const y = T0 + r * rh;
+        const cells = []; for (let k = 0; k < 12; k++) { const t = new Date(dd); t.setHours(k * 2); cells.push({ t: +t, v: slot(+t) }); }
+        const ok = cells.filter(c => c.v); any += ok.length;
+        const tps = ok.map(c => c.v.tp), rs = ok.reduce((a, c) => a + c.v.pr, 0);
+        s += `<rect x="20" y="${y}" width="${W - 40}" height="${rh - 6}" rx="12" fill="${r % 2 ? "#fdf1e2" : "#fff6e6"}" stroke="#efc796"/>`;
+        s += `<text x="36" y="${y + 38}" font-size="22" font-weight="800" fill="#3b2a1e">${esc(r === 0 ? X.today : dd.toLocaleDateString(LOC, { weekday: "short" }))}</text>
+          <text x="36" y="${y + 60}" class="pl" style="font-size:15px">${esc(dd.toLocaleDateString(LOC, { day: "numeric", month: "short" }))}</text>
+          ${tps.length ? `<text x="36" y="${y + 86}" font-size="16" font-weight="700"><tspan fill="#d9481c">↑ ${fT0(Math.max(...tps))}°</tspan><tspan fill="#2f7fd0" dx="8">↓ ${fT0(Math.min(...tps))}°</tspan></text>
+          <text x="36" y="${y + 108}" font-size="14" fill="#2f7fd0">${E.sum} ${fR(rs)} ${UN.r}</text>` : ""}`;
+        cells.forEach((c, k) => { const x = L0 + cw * k, cx = x + cw / 2, v = c.v;
+          if (k) s += `<line x1="${x}" y1="${y + 10}" x2="${x}" y2="${y + rh - 16}" stroke="#efdcc2"/>`;
+          if (!v) return;
+          const past = c.t + 72e5 <= now, cur = c.t <= now && now < c.t + 72e5, tc = v.tp <= 0 ? "#2f7fd0" : v.tp >= 25 ? "#d9481c" : "#3b2a1e";
+          s += `<g opacity="${past ? .38 : 1}">${cur ? `<rect x="${x + 3}" y="${y + 4}" width="${cw - 6}" height="${rh - 14}" rx="10" fill="none" stroke="#c8551f" stroke-width="3"/>` : ""}
+            <g transform="translate(${cx} ${y + 30}) scale(1.05)">${icon(v.cond)}</g>
+            <text x="${cx}" y="${y + 72}" text-anchor="middle" font-size="21" font-weight="800" fill="${tc}">${fT0(v.tp)}°</text>
+            <text x="${cx}" y="${y + 91}" text-anchor="middle" font-size="13" font-weight="700" fill="#2f7fd0">${[v.pr >= 0.05 ? fR(v.pr) : "", v.pp != null && v.pp >= 10 ? `${Math.round(v.pp)} %` : ""].filter(Boolean).join(" · ") || "–"}</text>
+            ${v.wd != null ? `<g transform="translate(${cx - 30} ${y + 105}) rotate(${v.wd + 180})"><path d="M0 -6 L4 4 L0 1.5 L-4 4Z" fill="#7a5c48"/></g>` : ""}
+            <text x="${cx - 20}" y="${y + 110}" font-size="13" fill="#7a5c48">${fW(v.ws)}${v.wg != null && v.wg >= (v.ws || 0) + 10 ? ` (${fW(v.wg)})` : ""}</text></g>`; });
+      }
+      s += `<text x="${W - 30}" y="${Hh - 14}" text-anchor="end" class="pl" style="font-size:13px">${E.src} · Wind ${UN.w} · ${X.lc.upd} ${hm(new Date(d.upd))}</text>`;
+      body = any ? s : msg(E.err);
+    }
+    return `<div class="pop"><div class="popbox" data-stop="1"><svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}">
+      <text x="40" y="52" font-size="30" font-weight="800" fill="#3b2a1e">${E.title}</text><text x="40" y="80" class="gt">${E.sub}</text>${body}</svg>
       <div class="popx" data-close="1">✕</div></div></div>`;
   }
 
@@ -2594,6 +2672,7 @@ class WetterfroschCard extends HTMLElement {
     if (this._pop && this._pop.kind === "press") return this._pressPopHtml();
     if (this._pop && this._pop.kind === "evap") return this._evapPopHtml();
     if (this._pop && this._pop.kind === "sunv") return this._sunvPopHtml();
+    if (this._pop && this._pop.kind === "d5") return this._d5PopHtml();
     if (this._pop && this._pop.kind === "aq") return this._aqPopHtml();
     if (this._pop && this._pop.kind === "wind") return this._windPopHtml();
     if (this._pop && this._pop.kind === "aurora") return this._auroraPopHtml();
@@ -2961,7 +3040,7 @@ class WetterfroschCard extends HTMLElement {
     this._P = this._wantP();
     const D = this._data(), lvl = this._level(D), lmode = this._lightMode()[0];
     /* NINA-Warnungen (ohne DWD) ersetzen die Videowand */
-    const NW = this._nina(); this._ninaCnt = NW.length;
+    const NA = this._nina(), NW = NA.filter(w => !w.pre); this._ninaCnt = NW.length;
     /* Laufschriften in der Kopfzeile: DWD-Warnung und/oder Polarlicht (beides → Wechsel alle 10 s) */
     /* Plus: Kopfzeile – DWD-Warnung, Gewitter, Regen, Polarlicht, Sternschnuppen. Ein Ereignis = Laufschrift;
        mehrere = kurze Schilder nebeneinander, Maus darauf oder Antippen zeigt darunter die jeweilige Laufschrift */
@@ -2991,7 +3070,7 @@ class WetterfroschCard extends HTMLElement {
             <text x="384" y="40" text-anchor="end" font-size="17" fill="#7a5c48">${X.feels} ${fT(D.feel)}°</text>
             <text x="384" y="64" text-anchor="end" font-size="17" font-weight="700" fill="#d9481c">↑ ${fT0(td.temperature)}°</text><text x="384" y="88" text-anchor="end" font-size="17" font-weight="700" fill="#2f7fd0">↓ ${fT0(td.templow)}°</text></g>`}`;
     const p24 = `<rect width="600" height="270" rx="16" class="gbox"/><text x="20" y="32" class="gt">${X.next24}</text><g transform="translate(10 10)">${this._hourlyPanel(D)}</g>`;
-    const p5 = `<rect width="364" height="270" rx="16" class="gbox"/><text x="20" y="32" class="gt">${X.trend5}</text><g transform="translate(2 14)">${this._dailyPanel(D)}</g>`;
+    const p5 = `<g data-tile="d5" class="tile"><rect width="364" height="270" rx="16" class="gbox"/><text x="20" y="32" class="gt">${X.trend5}</text><g transform="translate(2 14)">${this._dailyPanel(D)}</g></g>`;
     /* Plus: hochkant Tasse 50 % größer (Maßstab 2,25 statt 1,5) und Tisch doppelt so hoch – Tischfuß endet an derselben Stelle */
     /* hochkant: Tisch um eine Tassenhöhe (36 Einheiten) niedriger als zuvor (Bein 97 → 61), Fuß bleibt bei y 710 */
     const cS = P ? 2.25 : 1.5, legH = P ? 61 : 70, cY = P ? 710 - (10 + 61) * 2.25 : 660;

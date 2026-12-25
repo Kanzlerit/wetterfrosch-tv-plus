@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0 – 2026-12-25
+
+### Added
+- **5-day trend in 2-hour steps:** tap the 5-day trend tile for a large window with all 5 days × 12 two-hour slots – weather icon, temperature, rain (mm in 2 h and probability), wind with direction arrow and gusts; per day max/min and rain total, past slots dimmed, current slot highlighted. Data from Open-Meteo (default model, DWD ICON in Germany), fetched only when opened and cached for 30 min (Met.no in Home Assistant only provides hourly values for about 48 h).
+
+### Changed
+- **NINA advance warnings no longer take over the video wall:** messages with severity "minor" or a headline containing "Vorwarnung", "Vorinformation" or "Meldestufe 1" (e.g. flood pre-warnings) are shown as a yellow header label with ticker; tap opens the full message. Messages with severity "unknown" are labelled "ADVANCE WARNING" instead of falling back to red "DANGER".
+
 ## 2.0.2 – 2026-12-05
 
 ### Changed
